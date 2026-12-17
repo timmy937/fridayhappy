@@ -35,10 +35,10 @@
   #moon .shadow{position:absolute;inset:0;border-radius:50%;background:rgba(8,11,22,.93)}
   .reflection{
     position:fixed;top:57.5vh;height:26vh;width:150px;transform:translateX(-50%);
-    pointer-events:none;filter:blur(14px);opacity:0;transition:left 10s linear,opacity 3s linear;
+    pointer-events:none;filter:blur(24px);border-radius:50%;opacity:0;transition:left 10s linear,opacity 3s linear;
   }
   #sunReflection{background:linear-gradient(180deg,rgba(255,170,80,.75),rgba(255,130,50,.28) 55%,rgba(255,120,40,0))}
-  #moonReflection{background:linear-gradient(180deg,rgba(205,220,250,.55),rgba(180,198,240,.18) 55%,rgba(180,198,240,0))}
+  #moonReflection{background:linear-gradient(180deg,rgba(205,220,250,.34),rgba(180,198,240,.12) 55%,rgba(180,198,240,0))}
   .title{
     position:fixed;left:clamp(22px,4.5vw,64px);bottom:clamp(24px,6vh,56px);
     text-shadow:0 2px 24px rgba(0,0,0,.8);pointer-events:none;
@@ -228,22 +228,22 @@ function render(){
 
   // Moon phase shadow.
   const frac = illum.fraction;
-  const offset = illum.phase < 0.5 ? (1 - frac * 2) * 100 : -(1 - (1 - frac) * 2) * 100;
+  const offset = illum.phase < 0.5 ? -frac * 100 : frac * 100;
   $("moonShadow").style.transform = `translateX(${offset}%)`;
   $("moonShadow").style.opacity = frac > 0.98 ? 0 : 0.93;
 
   // The whole scene follows the real sky over Hangzhou.
   const bg = $("bg"), tint = $("tint");
   if (sunAlt >= 18){           // day
-    bg.style.filter = "brightness(1.5) saturate(1.12)";
-    tint.style.background = "linear-gradient(180deg,rgba(120,170,225,.30),rgba(120,170,225,0) 55%)";
+    bg.style.filter = "brightness(1.95) saturate(1.15)";
+    tint.style.background = "linear-gradient(180deg,rgba(120,170,225,.38),rgba(120,170,225,0) 55%)";
     tint.style.opacity = 1;
   } else if (sunAlt >= 6){     // morning / afternoon
-    bg.style.filter = "brightness(1.32) saturate(1.1)";
+    bg.style.filter = "brightness(1.65) saturate(1.12)";
     tint.style.background = "linear-gradient(180deg,rgba(140,175,220,.20),rgba(255,190,120,.10) 70%,rgba(255,190,120,0))";
     tint.style.opacity = 1;
   } else if (sunAlt >= -0.833){ // golden hour
-    bg.style.filter = "brightness(1.16) saturate(1.18)";
+    bg.style.filter = "brightness(1.32) saturate(1.2)";
     tint.style.background = "linear-gradient(180deg,rgba(70,80,140,.16),rgba(255,150,70,.22) 62%,rgba(255,120,50,.10))";
     tint.style.opacity = 1;
   } else if (sunAlt >= -6){    // twilight
