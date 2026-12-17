@@ -39,6 +39,16 @@
   }
   #sunReflection{background:linear-gradient(180deg,rgba(255,170,80,.75),rgba(255,130,50,.28) 55%,rgba(255,120,40,0))}
   #moonReflection{background:linear-gradient(180deg,rgba(205,220,250,.34),rgba(180,198,240,.12) 55%,rgba(180,198,240,0))}
+  .place{
+    position:fixed;top:clamp(20px,4.5vh,44px);left:clamp(22px,4.5vw,64px);
+    display:flex;align-items:center;gap:10px;pointer-events:none;
+    font-size:13px;letter-spacing:.34em;text-shadow:0 1px 16px rgba(0,0,0,.8);
+  }
+  .place .pin{
+    width:8px;height:8px;border-radius:50%;background:#d92b2b;flex:none;
+    box-shadow:0 0 0 5px rgba(217,43,43,.22),0 0 14px rgba(217,43,43,.8);
+  }
+  .place .en{letter-spacing:.22em;opacity:.72;font-size:11.5px}
   .title{
     position:fixed;left:clamp(22px,4.5vw,64px);bottom:clamp(24px,6vh,56px);
     text-shadow:0 2px 24px rgba(0,0,0,.8);pointer-events:none;
@@ -65,6 +75,7 @@
 </div>
 <div class="reflection" id="sunReflection"></div>
 <div class="reflection" id="moonReflection"></div>
+<div class="place"><span class="pin"></span><span>杭州</span><span class="en">HANGZHOU</span></div>
 <div class="title">
   <div class="name">Friday Happy</div>
   <div class="rule"></div>
@@ -224,7 +235,14 @@ function render(){
   const illum = getMoonIllumination(now);
 
   const sunAlt = place($("sun"), $("sunReflection"), sunPos);
-  place($("moon"), $("moonReflection"), moonPos);
+  const moonAlt = place($("moon"), $("moonReflection"), moonPos);
+  // They take turns: the moon shows only once the sun has set,
+  // fading in through twilight; by day the sun has the sky to itself.
+  const moonShow = clamp((-sunAlt - 0.5) / 5.5, 0, 1);
+  if (moonAlt < -2) $("moon").style.opacity = 0;
+  else $("moon").style.opacity = moonShow;
+  $("moonReflection").style.opacity =
+    moonAlt < -1 ? 0 : clamp(0.6 - Math.abs(moonAlt) / 60, 0.08, 0.6) * moonShow;
 
   // Moon phase shadow.
   const frac = illum.fraction;
