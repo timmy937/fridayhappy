@@ -217,7 +217,10 @@ function place(el, reflection, pos){
   const bearing = (pos.azimuth / rad + 180) % 360;
   const altDeg = pos.altitude / rad;
   const x = clamp((bearing - 55) / (305 - 55) * 100, 3, 97);
-  const y = 57.5 - altDeg * 0.92; // vh, horizon at 57.5vh
+  // Converging height map: near the horizon it tracks altitude closely,
+  // but high bodies (winter moon, summer noon sun) stay inside the frame.
+  const y = altDeg <= 0 ? 57.5 - altDeg * 0.92
+                        : 57.5 - 50 * (1 - Math.exp(-altDeg / 38)); // vh
   el.style.left = x + "vw";
   el.style.top = y + "vh";
   el.style.opacity = altDeg < -4 ? 0 : 1;
